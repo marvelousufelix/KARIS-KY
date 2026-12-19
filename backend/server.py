@@ -1,16 +1,17 @@
 import base64
 import json
 import logging
+import os
 import re
 import threading
 import time
 from datetime import datetime, timezone
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-HOST = "127.0.0.1"
-PORT = 8000
+HOST = os.environ.get("HOST", "0.0.0.0")
+PORT = int(os.environ.get("PORT", "8000"))
 DEFAULT_ALLOWED_ORIGINS = {"http://127.0.0.1:5500", "http://localhost:5500"}
 ALLOWED_ORIGINS = {
     origin.strip()
@@ -385,6 +386,6 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     _set_circuit_breaker_state(0)
-    server = HTTPServer((HOST, PORT), Handler)
+    server = ThreadingHTTPServer((HOST, PORT), Handler)
     print(f"Backend listening on http://{HOST}:{PORT}")
     server.serve_forever()
